@@ -6,19 +6,33 @@
     <title>Minecraft Building Generator</title>
     <style>
         :root {
-            --bg-color: #1a1a1a;
-            --surface-color: #2c2c2c;
-            --primary-color: #4CAF50;
-            --primary-hover-color: #66bb6a;
-            --secondary-color: #03A9F4;
-            --text-color: #e0e0e0;
-            --border-color: #444;
-            --grid-line-color: #444;
-            --grid-bg-color: #222;
+            --bg-color: #141414;
+            --surface-color: #1E1E1E;
+            --surface-elevated: #212121;
+            --surface-hover: #242424;
+            --header-surface: #1A1A1A;
+            --primary-color: #FF6B00;
+            --primary-hover-color: #FF8533;
+            --primary-soft: rgba(255, 107, 0, 0.11);
+            --secondary-color: #38BDF8;
+            --secondary-hover-color: #0EA5E9;
+            --blue-glow: rgba(56, 189, 248, 0.16);
+            --blue-shadow: rgba(56, 189, 248, 0.22);
+            --blue-line: rgba(56, 189, 248, 0.75);
+            --text-color: #E0E0E0;
+            --heading-color: #FFFFFF;
+            --muted-color: #9E9E9E;
+            --dim-color: #6B6B6B;
+            --border-color: #2C2C2C;
+            --border-primary: #363636;
+            --grid-line-color: rgba(255, 255, 255, 0.08);
+            --grid-bg-color: #171717;
             --header-height: 60px;
             --footer-height: 50px;
             --panel-width: 280px;
-            --font-family: 'Noto Sans JP', 'Roboto', sans-serif;
+            --font-family: 'Segoe UI', 'Noto Sans JP', 'Roboto', sans-serif;
+            --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
         }
 
         /* Reset and Base Styles */
@@ -30,7 +44,7 @@
 
         html, body {
             width: 100%;
-            height: 100%;
+            min-height: 100%;
             font-family: var(--font-family);
             background-color: var(--bg-color);
             color: var(--text-color);
@@ -38,8 +52,55 @@
         }
 
         body {
+            position: relative;
             display: flex;
             flex-direction: column;
+            border-left: 3px solid var(--primary-color);
+        }
+
+        /* Subtle grid backdrop matching HOME.html */
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            background-image:
+                linear-gradient(to right, rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+            background-size: 40px 40px;
+            -webkit-mask-image: radial-gradient(ellipse 90% 85% at 28% 15%, #000 28%, transparent 100%);
+            mask-image: radial-gradient(ellipse 90% 85% at 28% 15%, #000 28%, transparent 100%);
+        }
+
+        /* Top scan line matching HOME.html */
+        .top-scan {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            overflow: hidden;
+            pointer-events: none;
+            z-index: 20;
+            background: linear-gradient(to right, rgba(255, 107, 0, 0.35), rgba(56, 189, 248, 0.12), transparent);
+        }
+        .top-scan::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: -35%;
+            width: 35%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, var(--blue-line), var(--primary-hover-color), transparent);
+            box-shadow: 0 0 10px var(--blue-line);
+            animation: scanMove 4.2s ease-in-out infinite;
+        }
+        @keyframes scanMove {
+            0%   { left: -35%; opacity: 0.2; }
+            15%  { opacity: 1; }
+            85%  { opacity: 1; }
+            100% { left: 100%; opacity: 0.2; }
         }
 
         .container {
@@ -48,16 +109,19 @@
             margin: 0 auto;
             padding: 1rem;
         }
-        
+
         h1, h2, h3 {
-            font-weight: 500;
+            font-weight: 600;
+            color: var(--heading-color);
         }
 
         /* Header */
         header {
-            background-color: var(--surface-color);
+            position: relative;
+            z-index: 1;
+            background-color: var(--header-surface);
             border-bottom: 1px solid var(--border-color);
-            padding: 0 1rem;
+            padding: 0 1.25rem;
             display: flex;
             justify-content: space-between;
             align-items: center;
@@ -66,21 +130,32 @@
         }
 
         header h1 {
-            font-size: 1.5rem;
+            font-size: 1.35rem;
+            letter-spacing: -0.02em;
         }
-        
+
         .lang-switch {
             display: flex;
             align-items: center;
             gap: 0.5rem;
+            font-family: var(--mono);
+            font-size: 0.8rem;
+            color: var(--muted-color);
         }
-        
+
         .lang-switch label {
+            cursor: pointer;
+        }
+
+        .lang-switch input[type="checkbox"] {
+            accent-color: var(--primary-color);
             cursor: pointer;
         }
 
         /* Main Content */
         main {
+            position: relative;
+            z-index: 1;
             flex-grow: 1;
             display: flex;
             flex-direction: column;
@@ -98,7 +173,8 @@
         }
         summary {
             padding: 1rem;
-            font-weight: bold;
+            font-weight: 600;
+            color: var(--heading-color);
             cursor: pointer;
             list-style: none;
         }
@@ -106,11 +182,12 @@
             display: none;
         }
         .accordion-content {
-            padding: 0 1rem 1rem;
+            padding: 0.85rem 1rem 1rem;
             border-top: 1px solid var(--border-color);
+            color: var(--muted-color);
         }
         .accordion-content p {
-            line-height: 1.6;
+            line-height: 1.65;
             margin-bottom: 0.5rem;
         }
         .accordion-content ul {
@@ -124,12 +201,18 @@
             gap: 1.5rem;
             justify-content: center;
         }
-        
+
         .panel {
             background-color: var(--surface-color);
-            padding: 1rem;
+            padding: 1.15rem;
             border-radius: 8px;
             border: 1px solid var(--border-color);
+        }
+
+        .panel h2 {
+            font-size: 1.05rem;
+            margin-bottom: 0.85rem;
+            letter-spacing: -0.01em;
         }
 
         /* Left: Layer Panel */
@@ -142,10 +225,13 @@
         }
         .layer-display {
             text-align: center;
+            font-family: var(--mono);
             font-size: 1.8rem;
-            font-weight: bold;
+            font-weight: 600;
+            color: var(--primary-hover-color);
             padding: 1rem;
             background-color: var(--bg-color);
+            border: 1px solid var(--border-color);
             border-radius: 8px;
         }
         .layer-controls {
@@ -154,39 +240,48 @@
             gap: 0.5rem;
         }
         .btn {
+            position: relative;
             background-color: var(--primary-color);
-            color: white;
-            border: none;
+            color: #141414;
+            border: 1px solid transparent;
             padding: 0.75rem;
             border-radius: 6px;
             cursor: pointer;
-            font-size: 1rem;
-            font-weight: 500;
-            transition: background-color 0.2s;
+            font-size: 0.95rem;
+            font-weight: 600;
+            transition: transform 0.25s var(--ease-smooth), background-color 0.25s var(--ease-smooth), border-color 0.25s var(--ease-smooth), box-shadow 0.25s var(--ease-smooth);
             display: flex;
             justify-content: center;
             align-items: center;
-            height: 50px; /* Uniform button height */
-            white-space: normal; /* Allow text wrapping */
-            word-break: break-word; /* Break words to prevent overflow */
+            height: 50px;
+            white-space: normal;
+            word-break: break-word;
         }
         .btn:hover {
             background-color: var(--primary-hover-color);
+            transform: translateY(-1px);
+            box-shadow: 0 3px 10px var(--blue-shadow);
         }
         .btn:disabled {
-            background-color: #555;
+            background-color: #2A2A2A;
+            color: var(--dim-color);
+            border-color: var(--border-color);
             cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
         }
         .btn.secondary {
-            background-color: #555;
+            background-color: var(--surface-elevated);
+            color: var(--heading-color);
+            border-color: var(--border-primary);
         }
         .btn.secondary:hover {
-            background-color: #777;
+            background-color: var(--surface-hover);
+            border-color: var(--primary-color);
         }
         .btn.full-width {
             grid-column: 1 / -1;
         }
-
 
         /* Center: Grid Editor */
         .editor-container {
@@ -197,12 +292,15 @@
         .grid-wrapper {
             position: relative;
             padding: 30px;
+            background-color: var(--header-surface);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
         }
         #grid-editor {
             display: grid;
             grid-template-columns: repeat(50, 12px);
             grid-template-rows: repeat(50, 12px);
-            border: 1px solid var(--grid-line-color);
+            border: 1px solid var(--border-primary);
             background-color: var(--grid-bg-color);
             width: 600px;
             height: 600px;
@@ -210,30 +308,30 @@
         .grid-cell {
             width: 12px;
             height: 12px;
-            /* border: 1px solid var(--grid-line-color); */
             box-shadow: inset 0 0 0 0.5px var(--grid-line-color);
             cursor: pointer;
         }
         .axis {
             position: absolute;
-            font-size: 0.9rem;
-            color: #aaa;
-            font-weight: bold;
+            font-family: var(--mono);
+            font-size: 0.85rem;
+            color: var(--muted-color);
+            font-weight: 600;
         }
         .axis-x {
-            bottom: 5px;
+            bottom: 6px;
             left: 50%;
             transform: translateX(-50%);
         }
         .axis-z {
             top: 50%;
-            left: 5px;
+            left: 4px;
             transform: translateY(-50%) rotate(-90deg);
         }
         .arrow {
             display: inline-block;
+            color: var(--primary-hover-color);
         }
-
 
         /* Right: Block Palette */
         .palette-panel {
@@ -249,31 +347,38 @@
         .palette-btn {
             width: 40px;
             height: 40px;
-            border: 2px solid transparent;
+            border: 2px solid var(--border-primary);
             border-radius: 6px;
             cursor: pointer;
             flex-shrink: 0;
-            transition: transform 0.2s, border-color 0.2s;
+            transition: transform 0.2s var(--ease-smooth), border-color 0.2s var(--ease-smooth), box-shadow 0.2s var(--ease-smooth);
         }
         .palette-btn.selected {
             border-color: var(--secondary-color);
-            transform: scale(1.1);
+            box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.28), 0 3px 10px var(--blue-shadow);
+            transform: scale(1.08);
         }
         .palette-item label {
-            font-weight: bold;
+            font-family: var(--mono);
+            font-weight: 600;
+            color: var(--muted-color);
             width: 30px;
             text-align: right;
         }
         .palette-item select {
             flex-grow: 1;
-            padding: 0.5rem;
-            background-color: #333;
+            padding: 0.55rem;
+            background-color: var(--bg-color);
             color: var(--text-color);
-            border: 1px solid var(--border-color);
-            border-radius: 4px;
+            border: 1px solid var(--border-primary);
+            border-radius: 6px;
             font-size: 0.9rem;
         }
-        
+        .palette-item select:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+
         /* Command & Data Area */
         .output-data-area {
             display: flex;
@@ -285,36 +390,49 @@
             flex: 1;
             min-width: 350px;
         }
-        
+
         .origin-coords {
             display: flex;
             gap: 0.5rem;
             align-items: center;
             margin-bottom: 1rem;
             flex-wrap: wrap;
+            color: var(--muted-color);
+            font-size: 0.9rem;
         }
         .origin-coords input[type="number"] {
-            width: 70px;
+            width: 74px;
             padding: 0.5rem;
-            background-color: #333;
-            color: var(--text-color);
-            border: 1px solid var(--border-color);
-            border-radius: 4px;
+            background-color: var(--bg-color);
+            color: var(--heading-color);
+            border: 1px solid var(--border-primary);
+            border-radius: 6px;
+            font-family: var(--mono);
+        }
+        .origin-coords input[type="number"]:focus,
+        .coord-mode-select:focus {
+            outline: none;
+            border-color: var(--primary-color);
         }
         .coord-mode-select {
-             padding: 0.5rem;
-             background-color: #333;
-             color: var(--text-color);
-             border: 1px solid var(--border-color);
-             border-radius: 4px;
-             margin-left: auto;
+            padding: 0.5rem;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            border: 1px solid var(--border-primary);
+            border-radius: 6px;
+            margin-left: auto;
         }
-        
+
+        #clear-area-checkbox {
+            accent-color: var(--primary-color);
+            cursor: pointer;
+        }
+
         #command-list {
             max-height: 250px;
             overflow-y: auto;
             border: 1px solid var(--border-color);
-            border-radius: 4px;
+            border-radius: 6px;
             padding: 0.5rem;
             background-color: var(--bg-color);
             margin-top: 1rem;
@@ -324,15 +442,17 @@
             display: flex;
             align-items: center;
             gap: 0.5rem;
-            padding: 0.25rem;
-            font-family: monospace;
+            padding: 0.3rem 0.4rem;
+            font-family: var(--mono);
+            font-size: 0.85rem;
             border-radius: 4px;
             margin-bottom: 0.25rem;
             transition: background-color 0.3s;
         }
-        
+
         .command-item.copied {
-            background-color: #004d40;
+            background-color: rgba(56, 189, 248, 0.14);
+            border-left: 2px solid var(--secondary-color);
         }
 
         .command-text {
@@ -340,16 +460,21 @@
             white-space: pre;
             overflow-x: auto;
             scrollbar-width: thin;
+            color: var(--text-color);
         }
         .copy-cmd-btn {
-            padding: 0.25rem 0.5rem;
+            padding: 0.25rem 0.6rem;
             font-size: 0.8rem;
-            background-color: var(--secondary-color);
-            min-width: 50px;
+            background-color: var(--surface-elevated);
+            color: var(--secondary-color);
+            border: 1px solid rgba(56, 189, 248, 0.4);
+            min-width: 58px;
             height: 30px;
         }
         .copy-cmd-btn:hover {
-            background-color: #2196F3;
+            background-color: var(--secondary-hover-color);
+            color: #141414;
+            border-color: var(--secondary-color);
         }
 
         .data-panel .btn {
@@ -362,13 +487,16 @@
 
         /* Footer */
         footer {
-            text-align: center;
-            padding: 1rem;
-            background-color: var(--surface-color);
-            border-top: 1px solid var(--border-color);
-            /* height: var(--footer-height); */
-            flex-shrink: 0;
             position: relative;
+            z-index: 1;
+            text-align: center;
+            padding: 1.15rem;
+            background-color: var(--header-surface);
+            border-top: 1px solid var(--border-color);
+            color: var(--dim-color);
+            font-family: var(--mono);
+            font-size: 0.8rem;
+            flex-shrink: 0;
         }
         .hidden-credit {
             color: var(--bg-color);
@@ -389,9 +517,11 @@
             bottom: 20px;
             left: 50%;
             transform: translateX(-50%);
-            background-color: var(--primary-color);
-            color: white;
-            padding: 1rem 2rem;
+            background-color: var(--surface-elevated);
+            color: var(--heading-color);
+            border: 1px solid var(--primary-color);
+            box-shadow: 0 4px 16px var(--blue-shadow);
+            padding: 0.85rem 1.75rem;
             border-radius: 8px;
             opacity: 0;
             visibility: hidden;
@@ -403,7 +533,9 @@
             visibility: visible;
         }
         #toast.error {
-            background-color: #D32F2F;
+            background-color: #3B1616;
+            border-color: #EF4444;
+            color: #FECACA;
         }
 
         /* Responsive Design */
@@ -427,11 +559,11 @@
             .axis-x { bottom: 0; }
             .axis-z { left: 0; }
         }
-        
+
         @media (max-width: 550px) {
             :root { --header-height: auto; }
-            header { flex-direction: column; gap: 0.5rem; padding: 0.5rem; }
-            main { padding: 0.5rem; }
+            header { flex-direction: column; gap: 0.5rem; padding: 0.65rem; }
+            main { padding: 0.65rem; }
             #grid-editor {
                 grid-template-columns: repeat(50, 8px);
                 grid-template-rows: repeat(50, 8px);
@@ -441,9 +573,15 @@
             .origin-coords { flex-direction: column; align-items: flex-start; }
             .coord-mode-select { margin-left: 0; width: 100%; }
         }
+
+        @media (prefers-reduced-motion: reduce) {
+            .top-scan::after { animation: none; }
+            .btn, .palette-btn, .command-item { transition: none; }
+        }
     </style>
 </head>
 <body>
+    <div class="top-scan" aria-hidden="true"></div>
 
     <header>
         <h1 data-lang-key="app_title">マイクラ建築ジェネレーターV2.0</h1>
@@ -467,7 +605,7 @@
             </details>
             <details>
                 <summary data-lang-key="notes_title">注意点</summary>
-                <div class="accordion-content">                    
+                <div class="accordion-content">
                     <p data-lang-key="notes_1">・AutoHotkeyを使うと、長いコマンドも一回で実行できて便利です。</p>
                     <p data-lang-key="notes_2">・コマンドを実行する前に、ゲームの設定で「チートの実行」がオンになっているか確認してください。</p>
                 </div>
@@ -489,7 +627,7 @@
             </div>
 
             <div class="editor-container">
-                 <div class="grid-wrapper">
+                <div class="grid-wrapper">
                     <div id="grid-editor"></div>
                     <div class="axis axis-x">X+ <span class="arrow">→</span></div>
                     <div class="axis axis-z">Z+ <span class="arrow">→</span></div>
@@ -525,27 +663,26 @@
                 </div>
                 <div id="command-list"></div>
             </div>
-            
+
             <div class="panel data-panel">
-                 <h2 data-lang-key="data_panel_title">データ操作</h2>
-                 <button class="btn" id="export-json-btn" data-lang-key="export_json">エクスポート (JSON)</button>
-                 <button class="btn" id="import-json-btn" data-lang-key="import_json">インポート (JSON)</button>
-                 <input type="file" id="import-file-input" accept=".json">
+                <h2 data-lang-key="data_panel_title">データ操作</h2>
+                <button class="btn" id="export-json-btn" data-lang-key="export_json">エクスポート (JSON)</button>
+                <button class="btn" id="import-json-btn" data-lang-key="import_json">インポート (JSON)</button>
+                <input type="file" id="import-file-input" accept=".json">
             </div>
         </div>
-
     </main>
-    
+
     <footer>
         <div>© MASAKI LABO</div>
         <details style="margin-top: 1rem; border: none; background-color: transparent;">
-             <summary data-lang-key="disclaimer_title">免責事項・利用規約</summary>
-             <div class="accordion-content" style="border: none; text-align: left; font-size: 0.8rem;">
+            <summary data-lang-key="disclaimer_title">免責事項・利用規約</summary>
+            <div class="accordion-content" style="border: none; text-align: left; font-size: 0.8rem;">
                 <p data-lang-key="disclaimer_1"><b>1. 自己責任</b><br>本アプリはMinecraft用の設計図生成ツールです。生成されるコマンドの利用によって生じたゲーム内の不具合やデータ損失について、作者は一切責任を負いません。利用者は、自己の責任において本アプリを利用してください。公式サーバーや他者のワールドで使用する場合は、必ず利用規約やルールを遵守してください。</p>
                 <p data-lang-key="disclaimer_2"><b>2. 公式利用規約違反の禁止</b><br>本アプリの利用にあたっては、Minecraftの公式利用規約に違反する行為は禁止します。</p>
                 <p data-lang-key="disclaimer_3"><b>3. ブラウザに関する注意</b><br>本アプリはブラウザ上で動作します。極端に大きな設計図を読み込むと、ブラウザの動作が重くなる場合があります。</p>
                 <p data-lang-key="disclaimer_4"><b>4. 変更の可能性</b><br>本アプリの内容や機能は、予告なく変更されることがあります。</p>
-             </div>
+            </div>
         </details>
         <div class="hidden-credit">MASAKI LABO</div>
     </footer>
@@ -554,7 +691,6 @@
 
     <script>
     document.addEventListener('DOMContentLoaded', () => {
-
         // --- STATE MANAGEMENT ---
         const GRID_SIZE = 50;
         const MAX_LAYERS = 20;
@@ -575,12 +711,11 @@
         const commandList = document.getElementById('command-list');
         const langToggle = document.getElementById('lang-toggle');
         const toast = document.getElementById('toast');
-        const coordModeSelect = document.getElementById('coord-mode');
-        
+
         // --- DATA ---
         const lang = {
             jp: {
-                app_title: "マイクラ建築ジェネレーターv.2.0",
+                app_title: "マイクラ建築ジェネレーターv.2.0(統合版用)",
                 lang_jp: "日本語", lang_en: "English",
                 how_to_use_title: "使い方",
                 how_to_use_1: "1. 好きなブロックを選ぶ: 右のパレットで、色に対応するマイクラのブロックを選んでね。",
@@ -588,7 +723,6 @@
                 how_to_use_3: "3. コマンドを作る: ブロックを置き終わったら、「コマンド生成」ボタンを押そう。",
                 how_to_use_4: "4. マイクラに貼り付け: 出てきたコマンドをコピーして、マイクラのチャット欄に貼り付けて実行しよう！",
                 notes_title: "注意点",
-                
                 notes_1: "・AutoHotkeyを使うと、長いコマンドも一回で実行できて便利です。",
                 notes_2: "・コマンドを実行する前に、ゲームの設定で「チートの実行」がオンになっているか確認してください。",
                 layer_panel_title: "レイヤー操作", layer_up: "上へ", layer_down: "下へ",
@@ -613,7 +747,7 @@
                 import_error: "ファイルの読み込みに失敗しました。"
             },
             en: {
-                app_title: "Minecraft Building Generator v2.0",
+                app_title: "Minecraft Building Generator v2.0(For the Bedrock Edition)",
                 lang_jp: "日本語", lang_en: "English",
                 how_to_use_title: "How to Use",
                 how_to_use_1: "1. Pick Blocks: Choose Minecraft blocks for each color in the right palette.",
@@ -621,7 +755,6 @@
                 how_to_use_3: "3. Generate Commands: When you're done, press the 'Generate Commands' button.",
                 how_to_use_4: "4. Paste into Minecraft: Copy the generated commands and paste them into the Minecraft chat to run them!",
                 notes_title: "Notes",
-                
                 notes_1: "・AutoHotkey is convenient because it allows you to execute long commands in one go.",
                 notes_2: "・Make sure 'Activate Cheats' is ON in your world settings before running commands.",
                 layer_panel_title: "Layer Control", layer_up: "Up", layer_down: "Down",
@@ -649,10 +782,10 @@
 
         const blocks = {
             wall_bricks: [
-               { id: "brick_block", en: "Brick Block", jp: "レンガブロック" }, { id: "stone_bricks", en: "Stone Bricks", jp: "石レンガ" }, { id: "mossy_stone_bricks", en: "Mossy Stone Bricks", jp: "苔の生えた石レンガ" }, { id: "cracked_stone_bricks", en: "Cracked Stone Bricks", jp: "ひび割れた石レンガ" }, { id: "chiseled_stone_bricks", en: "Chiseled Stone Bricks", jp: "模様入りの石レンガ" }, { id: "end_bricks", en: "End Stone Bricks", jp: "エンドストーン レンガ" }, { id: "nether_brick", en: "Nether Bricks", jp: "ネザーレンガ" }, { id: "red_nether_brick", en: "Red Nether Bricks", jp: "赤いネザーレンガ" }, { id: "mud_bricks", en: "Mud Bricks", jp: "泥レンガ" }, { id: "deepslate_bricks", en: "Deepslate Bricks", jp: "深層岩レンガ" }, { id: "polished_blackstone_bricks", en: "Polished Blackstone Bricks", jp: "磨かれたブラックストーンレンガ" },
+                { id: "brick_block", en: "Brick Block", jp: "レンガブロック" }, { id: "stone_bricks", en: "Stone Bricks", jp: "石レンガ" }, { id: "mossy_stone_bricks", en: "Mossy Stone Bricks", jp: "苔の生えた石レンガ" }, { id: "cracked_stone_bricks", en: "Cracked Stone Bricks", jp: "ひび割れた石レンガ" }, { id: "chiseled_stone_bricks", en: "Chiseled Stone Bricks", jp: "模様入りの石レンガ" }, { id: "end_bricks", en: "End Stone Bricks", jp: "エンドストーン レンガ" }, { id: "nether_brick", en: "Nether Bricks", jp: "ネザーレンガ" }, { id: "red_nether_brick", en: "Red Nether Bricks", jp: "赤いネザーレンガ" }, { id: "mud_bricks", en: "Mud Bricks", jp: "泥レンガ" }, { id: "deepslate_bricks", en: "Deepslate Bricks", jp: "深層岩レンガ" }, { id: "polished_blackstone_bricks", en: "Polished Blackstone Bricks", jp: "磨かれたブラックストーンレンガ" },
             ],
             wall_concrete: [
-               { id: "white_concrete", en: "White Concrete", jp: "白色のコンクリート" }, { id: "orange_concrete", en: "Orange Concrete", jp: "橙色のコンクリート" }, { id: "magenta_concrete", en: "Magenta Concrete", jp: "赤紫色のコンクリート" }, { id: "light_blue_concrete", en: "Light Blue Concrete", jp: "空色のコンクリート" }, { id: "yellow_concrete", en: "Yellow Concrete", jp: "黄色のコンクリート" }, { id: "lime_concrete", en: "Lime Concrete", jp: "黄緑色のコンクリート" }, { id: "pink_concrete", en: "Pink Concrete", jp: "ピンクのコンクリート" }, { id: "gray_concrete", en: "Gray Concrete", jp: "灰色のコンクリート" }, { id: "light_gray_concrete", en: "Light Gray Concrete", jp: "薄灰色のコンクリート" }, { id: "cyan_concrete", en: "Cyan Concrete", jp: "青緑色のコンクリート" }, { id: "purple_concrete", en: "Purple Concrete", jp: "紫色のコンクリート" }, { id: "blue_concrete", en: "Blue Concrete", jp: "青色のコンクリート" }, { id: "brown_concrete", en: "Brown Concrete", jp: "茶色のコンクリート" }, { id: "green_concrete", en: "Green Concrete", jp: "緑色のコンクリート" }, { id: "red_concrete", en: "Red Concrete", jp: "赤色のコンクリート" }, { id: "black_concrete", en: "Black Concrete", jp: "黒色のコンクリート" },
+                { id: "white_concrete", en: "White Concrete", jp: "白色のコンクリート" }, { id: "orange_concrete", en: "Orange Concrete", jp: "橙色のコンクリート" }, { id: "magenta_concrete", en: "Magenta Concrete", jp: "赤紫色のコンクリート" }, { id: "light_blue_concrete", en: "Light Blue Concrete", jp: "空色のコンクリート" }, { id: "yellow_concrete", en: "Yellow Concrete", jp: "黄色のコンクリート" }, { id: "lime_concrete", en: "Lime Concrete", jp: "黄緑色のコンクリート" }, { id: "pink_concrete", en: "Pink Concrete", jp: "ピンクのコンクリート" }, { id: "gray_concrete", en: "Gray Concrete", jp: "灰色のコンクリート" }, { id: "light_gray_concrete", en: "Light Gray Concrete", jp: "薄灰色のコンクリート" }, { id: "cyan_concrete", en: "Cyan Concrete", jp: "青緑色のコンクリート" }, { id: "purple_concrete", en: "Purple Concrete", jp: "紫色のコンクリート" }, { id: "blue_concrete", en: "Blue Concrete", jp: "青色のコンクリート" }, { id: "brown_concrete", en: "Brown Concrete", jp: "茶色のコンクリート" }, { id: "green_concrete", en: "Green Concrete", jp: "緑色のコンクリート" }, { id: "red_concrete", en: "Red Concrete", jp: "赤色のコンクリート" }, { id: "black_concrete", en: "Black Concrete", jp: "黒色のコンクリート" },
             ],
             wall_terracotta: [
                 { id: "hardened_clay", en: "Terracotta", jp: "テラコッタ" }, { id: "white_terracotta", en: "White Terracotta", jp: "白色のテラコッタ" }, { id: "orange_terracotta", en: "Orange Terracotta", jp: "橙色のテラコッタ" }, { id: "magenta_terracotta", en: "Magenta Terracotta", jp: "赤紫色のテラコッタ" }, { id: "light_blue_terracotta", en: "Light Blue Terracotta", jp: "空色のテラコッタ" }, { id: "yellow_terracotta", en: "Yellow Terracotta", jp: "黄色のテラコッタ" }, { id: "lime_terracotta", en: "Lime Terracotta", jp: "黄緑色のテラコッタ" }, { id: "pink_terracotta", en: "Pink Terracotta", jp: "ピンクのテラコッタ" }, { id: "gray_terracotta", en: "Gray Terracotta", jp: "灰色のテラコッタ" }, { id: "light_gray_terracotta", en: "Light Gray Terracotta", jp: "薄灰色のテラコッタ" }, { id: "cyan_terracotta", en: "Cyan Terracotta", jp: "青緑色のテラコッタ" }, { id: "purple_terracotta", en: "Purple Terracotta", jp: "紫色のテラコッタ" }, { id: "blue_terracotta", en: "Blue Terracotta", jp: "青色のテラコッタ" }, { id: "brown_terracotta", en: "Brown Terracotta", jp: "茶色のテラコッタ" }, { id: "green_terracotta", en: "Green Terracotta", jp: "緑色のテラコッタ" }, { id: "red_terracotta", en: "Red Terracotta", jp: "赤色のテラコッタ" }, { id: "black_terracotta", en: "Black Terracotta", jp: "黒色のテラコッタ" },
@@ -661,29 +794,28 @@
                 { id: "white_wool", en: "White Wool", jp: "白色の羊毛" }, { id: "orange_wool", en: "Orange Wool", jp: "橙色の羊毛" }, { id: "magenta_wool", en: "Magenta Wool", jp: "赤紫色の羊毛" }, { id: "light_blue_wool", en: "Light Blue Wool", jp: "空色の羊毛" }, { id: "yellow_wool", en: "Yellow Wool", jp: "黄色の羊毛" }, { id: "lime_wool", en: "Lime Wool", jp: "黄緑色の羊毛" }, { id: "pink_wool", en: "Pink Wool", jp: "ピンクの羊毛" }, { id: "gray_wool", en: "Gray Wool", jp: "灰色の羊毛" }, { id: "light_gray_wool", en: "Light Gray Wool", jp: "薄灰色の羊毛" }, { id: "cyan_wool", en: "Cyan Wool", jp: "青緑色の羊毛" }, { id: "purple_wool", en: "Purple Wool", jp: "紫色の羊毛" }, { id: "blue_wool", en: "Blue Wool", jp: "青色の羊毛" }, { id: "brown_wool", en: "Brown Wool", jp: "茶色の羊毛" }, { id: "green_wool", en: "Green Wool", jp: "緑色の羊毛" }, { id: "red_wool", en: "Red Wool", jp: "赤色の羊毛" }, { id: "black_wool", en: "Black Wool", jp: "黒色の羊毛" },
             ],
             floor_wood1: [
-                 { id: "oak_planks", en: "Oak Planks", jp: "オークの板材" }, { id: "spruce_planks", en: "Spruce Planks", jp: "トウヒの板材" }, { id: "birch_planks", en: "Birch Planks", jp: "シラカバの板材" }, { id: "jungle_planks", en: "Jungle Planks", jp: "ジャングルの板材" }, { id: "stripped_oak_log", en: "Stripped Oak Log", jp: "樹皮を剥いだオークの原木" }, { id: "stripped_spruce_log", en: "Stripped Spruce Log", jp: "樹皮を剥いだトウヒの原木" }, { id: "stripped_birch_log", en: "Stripped Birch Log", jp: "樹皮を剥いだシラカバの原木" }, { id: "stripped_jungle_log", en: "Stripped Jungle Log", jp: "樹皮を剥いだジャングルの原木" },
+                { id: "oak_planks", en: "Oak Planks", jp: "オークの板材" }, { id: "spruce_planks", en: "Spruce Planks", jp: "トウヒの板材" }, { id: "birch_planks", en: "Birch Planks", jp: "シラカバの板材" }, { id: "jungle_planks", en: "Jungle Planks", jp: "ジャングルの板材" }, { id: "stripped_oak_log", en: "Stripped Oak Log", jp: "樹皮を剥いだオークの原木" }, { id: "stripped_spruce_log", en: "Stripped Spruce Log", jp: "樹皮を剥いだトウヒの原木" }, { id: "stripped_birch_log", en: "Stripped Birch Log", jp: "樹皮を剥いだシラカバの原木" }, { id: "stripped_jungle_log", en: "Stripped Jungle Log", jp: "樹皮を剥いだジャングルの原木" },
             ],
-             floor_wood2: [
+            floor_wood2: [
                 { id: "acacia_planks", en: "Acacia Planks", jp: "アカシアの板材" }, { id: "dark_oak_planks", en: "Dark Oak Planks", jp: "ダークオークの板材" }, { id: "mangrove_planks", en: "Mangrove Planks", jp: "マングローブの板材" }, { id: "cherry_planks", en: "Cherry Planks", jp: "サクラの板材" }, { id: "bamboo_planks", en: "Bamboo Planks", jp: "竹の板材" }, { id: "crimson_planks", en: "Crimson Planks", jp: "真紅の板材" }, { id: "warped_planks", en: "Warped Planks", jp: "歪んだ板材" }, { id: "stripped_acacia_log", en: "Stripped Acacia Log", jp: "樹皮を剥いだアカシアの原木" }, { id: "stripped_dark_oak_log", en: "Stripped Dark Oak Log", jp: "樹皮を剥いだダークオークの原木" },
-             ],
+            ],
             floor_stone: [
                 { id: "stone", en: "Stone", jp: "石" }, { id: "cobblestone", en: "Cobblestone", jp: "丸石" }, { id: "smooth_stone", en: "Smooth Stone", jp: "滑らかな石" }, { id: "sandstone", en: "Sandstone", jp: "砂岩" }, { id: "chiseled_sandstone", en: "Chiseled Sandstone", jp: "模様入りの砂岩" }, { id: "smooth_sandstone", en: "Smooth Sandstone", jp: "滑らかな砂岩" }, { id: "andesite", en: "Andesite", jp: "安山岩" }, { id: "polished_andesite", en: "Polished Andesite", jp: "磨かれた安山岩" }, { id: "diorite", en: "Diorite", jp: "閃緑岩" }, { id: "polished_diorite", en: "Polished Diorite", jp: "磨かれた閃緑岩" }, { id: "granite", en: "Granite", jp: "花崗岩" }, { id: "polished_granite", en: "Polished Granite", jp: "磨かれた花崗岩" }, { id: "blackstone", en: "Blackstone", jp: "ブラックストーン" }, { id: "polished_blackstone", en: "Polished Blackstone", jp: "磨かれたブラックストーン" }, { id: "deepslate", en: "Deepslate", jp: "深層岩" },
             ],
             doors: [
-                 { id: "wooden_door", en: "Oak Door", jp: "オークのドア" }, { id: "spruce_door", en: "Spruce Door", jp: "トウヒのドア" }, { id: "birch_door", en: "Birch Door", jp: "シラカバのドア" }, { id: "jungle_door", en: "Jungle Door", jp: "ジャングルのドア" }, { id: "acacia_door", en: "Acacia Door", jp: "アカシアのドア" }, { id: "dark_oak_door", en: "Dark Oak Door", jp: "ダークオークのドア" }, { id: "mangrove_door", en: "Mangrove Door", jp: "マングローブのドア" }, { id: "cherry_door", en: "Cherry Door", jp: "サクラのドア" }, { id: "bamboo_door", en: "Bamboo Door", jp: "竹のドア" }, { id: "crimson_door", en: "Crimson Door", jp: "真紅のドア" }, { id: "warped_door", en: "Warped Door", jp: "歪んだドア" },{ id: "pale_oak_door", en: "Pale Oak Door", jp: "ペールオークのドア" }, { id: "iron_door", en: "Iron Door", jp: "鉄のドア" },
+                { id: "wooden_door", en: "Oak Door", jp: "オークのドア" }, { id: "spruce_door", en: "Spruce Door", jp: "トウヒのドア" }, { id: "birch_door", en: "Birch Door", jp: "シラカバのドア" }, { id: "jungle_door", en: "Jungle Door", jp: "ジャングルのドア" }, { id: "acacia_door", en: "Acacia Door", jp: "アカシアのドア" }, { id: "dark_oak_door", en: "Dark Oak Door", jp: "ダークオークのドア" }, { id: "mangrove_door", en: "Mangrove Door", jp: "マングローブのドア" }, { id: "cherry_door", en: "Cherry Door", jp: "サクラのドア" }, { id: "bamboo_door", en: "Bamboo Door", jp: "竹のドア" }, { id: "crimson_door", en: "Crimson Door", jp: "真紅のドア" }, { id: "warped_door", en: "Warped Door", jp: "歪んだドア" }, { id: "pale_oak_door", en: "Pale Oak Door", jp: "ペールオークのドア" }, { id: "iron_door", en: "Iron Door", jp: "鉄のドア" },
             ],
             windows: [
                 { id: "glass", en: "Glass Block", jp: "ガラス" }, { id: "white_stained_glass", en: "White Stained Glass", jp: "白色の色付きガラス" }, { id: "orange_stained_glass", en: "Orange Stained Glass", jp: "橙色の色付きガラス" }, { id: "magenta_stained_glass", en: "Magenta Stained Glass", jp: "赤紫色の色付きガラス" }, { id: "light_blue_stained_glass", en: "Light Blue Stained Glass", jp: "空色の色付きガラス" }, { id: "yellow_stained_glass", en: "Yellow Stained Glass", jp: "黄色の色付きガラス" }, { id: "lime_stained_glass", en: "Lime Stained Glass", jp: "黄緑色の色付きガラス" }, { id: "pink_stained_glass", en: "Pink Stained Glass", jp: "ピンクの色付きガラス" }, { id: "gray_stained_glass", en: "Gray Stained Glass", jp: "灰色の色付きガラス" }, { id: "glass_pane", en: "Glass Pane", jp: "ガラス板" }, { id: "white_stained_glass_pane", en: "White Stained Glass Pane", jp: "白色の色付きガラス板" }, { id: "orange_stained_glass_pane", en: "Orange Stained Glass Pane", jp: "橙色の色付きガラス板" }, { id: "magenta_stained_glass_pane", en: "Magenta Stained Glass Pane", jp: "赤紫色の色付きガラス板" }, { id: "light_blue_stained_glass_pane", en: "Light Blue Stained Glass Pane", jp: "空色の色付きガラス板" }, { id: "yellow_stained_glass_pane", en: "Yellow Stained Glass Pane", jp: "黄色の色付きガラス板" }, { id: "lime_stained_glass_pane", en: "Lime Stained Glass Pane", jp: "黄緑色の色付きガラス板" }, { id: "pink_stained_glass_pane", en: "Pink Stained Glass Pane", jp: "ピンクの色付きガラス板" }, { id: "gray_stained_glass_pane", en: "Gray Stained Glass Pane", jp: "灰色の色付きガラス板" },
             ],
             lights: [
-               { id: "torch", en: "Torch", jp: "松明" }, { id: "glowstone", en: "Glowstone", jp: "グロウストーン" }, { id: "shroomlight", en: "Shroomlight", jp: "シュルームライト" }, { id: "sea_lantern", en: "Sea Lantern", jp: "シーランタン" }, { id: "lantern", en: "Lantern", jp: "ランタン" }, { id: "ochre_froglight", en: "Ochre Froglight", jp: "黄土色のフロッグライト" }, { id: "verdant_froglight", en: "Verdant Froglight", jp: "緑色のフロッグライト" }, { id: "pearlescent_froglight", en: "Pearlescent Froglight", jp: "真珠色のフロッグライト" }, { id: "end_rod", en: "End Rod", jp: "エンドロッド" },
+                { id: "torch", en: "Torch", jp: "松明" }, { id: "glowstone", en: "Glowstone", jp: "グロウストーン" }, { id: "shroomlight", en: "Shroomlight", jp: "シュルームライト" }, { id: "sea_lantern", en: "Sea Lantern", jp: "シーランタン" }, { id: "lantern", en: "Lantern", jp: "ランタン" }, { id: "ochre_froglight", en: "Ochre Froglight", jp: "黄土色のフロッグライト" }, { id: "verdant_froglight", en: "Verdant Froglight", jp: "緑色のフロッグライト" }, { id: "pearlescent_froglight", en: "Pearlescent Froglight", jp: "真珠色のフロッグライト" }, { id: "end_rod", en: "End Rod", jp: "エンドロッド" },
             ]
         };
-        
+
         const paletteConfig = [
             { id: 0, color: '#add8e6', name: 'Air', blockGroup: null, fixed: true }, { id: 1, color: '#B02E26', name: 'Wall (Bricks)', blockGroup: 'wall_bricks' }, { id: 2, color: '#9E9E9E', name: 'Wall (Concrete)', blockGroup: 'wall_concrete' }, { id: 3, color: '#A1662F', name: 'Wall (Terracotta)', blockGroup: 'wall_terracotta' }, { id: 4, color: '#FFFFFF', name: 'Wall (Wool)', blockGroup: 'wall_wool' }, { id: 5, color: '#2E7D32', name: 'Floor (Wood 1)', blockGroup: 'floor_wood1' }, { id: 6, color: '#FF8F00', name: 'Floor (Wood 2)', blockGroup: 'floor_wood2' }, { id: 7, color: '#212121', name: 'Floor (Stone)', blockGroup: 'floor_stone' }, { id: 8, color: '#6A1B9A', name: 'Door', blockGroup: 'doors' }, { id: 9, color: '#1565C0', name: 'Window', blockGroup: 'windows' }, { id: 10, color: '#FBC02D', name: 'Light', blockGroup: 'lights' },
         ];
-
 
         // --- INITIALIZATION ---
         const init = () => {
@@ -713,7 +845,7 @@
             paletteConfig.forEach(p => {
                 const item = document.createElement('div');
                 item.classList.add('palette-item');
-                
+
                 const label = document.createElement('label');
                 label.textContent = p.id.toString().padStart(2, '0');
 
@@ -724,11 +856,12 @@
                 btn.dataset.paletteId = p.id;
 
                 if (p.fixed) {
-                      paletteAssignments[p.id] = 'air';
-                      const blockName = document.createElement('span');
-                      blockName.textContent = 'Air';
-                      blockName.style.flexGrow = 1;
-                      item.append(label, btn, blockName);
+                    paletteAssignments[p.id] = 'air';
+                    const blockName = document.createElement('span');
+                    blockName.textContent = 'Air';
+                    blockName.style.flexGrow = 1;
+                    blockName.style.color = 'var(--muted-color)';
+                    item.append(label, btn, blockName);
                 } else {
                     const select = document.createElement('select');
                     select.dataset.paletteId = p.id;
@@ -762,16 +895,15 @@
         const updateLayerDisplay = () => {
             layerDisplay.textContent = `Y=${currentLayer + 1}`;
         };
-        
+
         const updateLanguage = () => {
             const translation = lang[currentLanguage];
             document.querySelectorAll('[data-lang-key]').forEach(el => {
                 const key = el.dataset.langKey;
-                if(translation[key]) {
-                   el.innerHTML = translation[key];
+                if (translation[key]) {
+                    el.innerHTML = translation[key];
                 }
             });
-            // Update select options
             document.querySelectorAll('.palette-item select').forEach(select => {
                 const pId = parseInt(select.dataset.paletteId);
                 const config = paletteConfig.find(p => p.id === pId);
@@ -780,7 +912,7 @@
                 const currentVal = select.value;
                 const blockGroup = blocks[config.blockGroup];
                 select.innerHTML = '';
-                 blockGroup.forEach(block => {
+                blockGroup.forEach(block => {
                     const option = document.createElement('option');
                     option.value = block.id;
                     option.textContent = currentLanguage === 'jp' ? `${block.jp}` : `${block.en}`;
@@ -789,13 +921,13 @@
                 select.value = currentVal;
             });
         };
-        
+
         const showToast = (key, isError = false) => {
             toast.textContent = lang[currentLanguage][key];
             toast.className = 'show';
             if (isError) toast.classList.add('error');
             setTimeout(() => toast.classList.remove('show', 'error'), 2000);
-        }
+        };
 
         // --- EVENT HANDLERS ---
         const setupEventListeners = () => {
@@ -810,7 +942,7 @@
             document.addEventListener('mouseup', () => {
                 isPainting = false;
             });
-            
+
             document.getElementById('layer-up-btn').addEventListener('click', () => changeLayer(1));
             document.getElementById('layer-down-btn').addEventListener('click', () => changeLayer(-1));
             document.getElementById('clear-layer-btn').addEventListener('click', clearLayer);
@@ -819,9 +951,8 @@
             document.getElementById('paste-layer-btn').addEventListener('click', pasteLayer);
 
             paletteContainer.addEventListener('click', (e) => {
-                if(e.target.classList.contains('palette-btn')) {
+                if (e.target.classList.contains('palette-btn')) {
                     const id = parseInt(e.target.dataset.paletteId);
-                    // if (id === 0) return; // Cannot select Air
                     selectedPalette = id;
                     document.querySelectorAll('.palette-btn.selected').forEach(b => b.classList.remove('selected'));
                     e.target.classList.add('selected');
@@ -829,12 +960,12 @@
             });
 
             paletteContainer.addEventListener('change', (e) => {
-                 if(e.target.tagName === 'SELECT') {
+                if (e.target.tagName === 'SELECT') {
                     const id = parseInt(e.target.dataset.paletteId);
                     paletteAssignments[id] = e.target.value;
                 }
             });
-            
+
             generateBtn.addEventListener('click', generateCommands);
             copyAllBtn.addEventListener('click', copyAllCommands);
 
@@ -847,7 +978,7 @@
             document.getElementById('import-json-btn').addEventListener('click', () => document.getElementById('import-file-input').click());
             document.getElementById('import-file-input').addEventListener('change', importJSON);
         };
-        
+
         const handleGridPaint = (e) => {
             if (e.target.classList.contains('grid-cell')) {
                 const x = parseInt(e.target.dataset.x);
@@ -870,11 +1001,11 @@
 
         const clearLayer = () => {
             if (confirm(lang[currentLanguage].confirm_clear_layer)) {
-                 gridData[currentLayer] = Array(GRID_SIZE).fill(null).map(() => Array(GRID_SIZE).fill(0));
-                 drawGrid();
+                gridData[currentLayer] = Array(GRID_SIZE).fill(null).map(() => Array(GRID_SIZE).fill(0));
+                drawGrid();
             }
         };
-        
+
         const copyLowerLayer = () => {
             if (currentLayer > 0) {
                 gridData[currentLayer] = JSON.parse(JSON.stringify(gridData[currentLayer - 1]));
@@ -907,9 +1038,8 @@
                 const originY = parseInt(document.getElementById('originY').value) || 0;
                 const originZ = parseInt(document.getElementById('originZ').value) || 0;
                 const isRelative = document.getElementById('coord-mode').value === 'relative';
-                
+
                 if (document.getElementById('clear-area-checkbox').checked) {
-                    // Split clear command if it exceeds the limit
                     const clearCommands = splitCommand(originX, originY, originZ, originX + GRID_SIZE - 1, originY + MAX_LAYERS - 1, originZ + GRID_SIZE - 1, 'air', isRelative);
                     commands.push(...clearCommands);
                 }
@@ -923,17 +1053,14 @@
 
                             const paletteId = gridData[y][z][x];
                             const blockId = paletteAssignments[paletteId];
-                            
+
                             let x2 = x, y2 = y, z2 = z;
-                            // Expand X
                             while (x2 + 1 < GRID_SIZE && !visited[y][z][x2 + 1] && gridData[y][z][x2 + 1] === paletteId) x2++;
-                            // Expand Z
                             while (z2 + 1 < GRID_SIZE) {
                                 let canExpandZ = true;
                                 for (let i = x; i <= x2; i++) { if (visited[y][z2 + 1][i] || gridData[y][z2 + 1][i] !== paletteId) { canExpandZ = false; break; } }
                                 if (canExpandZ) z2++; else break;
                             }
-                            // Expand Y
                             while (y2 + 1 < MAX_LAYERS) {
                                 let canExpandY = true;
                                 for (let j = z; j <= z2; j++) {
@@ -942,7 +1069,7 @@
                                 }
                                 if (canExpandY) y2++; else break;
                             }
-                            
+
                             for (let j = y; j <= y2; j++) {
                                 for (let k = z; k <= z2; k++) {
                                     for (let l = x; l <= x2; l++) {
@@ -956,7 +1083,7 @@
                         }
                     }
                 }
-                
+
                 lastGeneratedCommands = commands;
                 renderCommands(commands);
                 generateBtn.disabled = false;
@@ -964,12 +1091,12 @@
                 generateBtn.innerHTML = lang[currentLanguage].generate_cmd;
             }, 50);
         };
-        
+
         const MAX_FILL_COUNT = 32768;
         const splitCommand = (x1, y1, z1, x2, y2, z2, blockId, isRelative) => {
             const commands = [];
             const vol = (x2 - x1 + 1) * (y2 - y1 + 1) * (z2 - z1 + 1);
-            
+
             if (vol <= MAX_FILL_COUNT) {
                 const format = (n) => isRelative ? `~${n}` : n;
                 commands.push(`/fill ${format(x1)} ${format(y1)} ${format(z1)} ${format(x2)} ${format(y2)} ${format(z2)} ${blockId}`);
@@ -981,19 +1108,19 @@
                 const dy = y2 - y1;
                 const dz = z2 - z1;
 
-                if (dx >= dy && dx >= dz) { // Split on X
+                if (dx >= dy && dx >= dz) {
                     commands.push(...splitCommand(x1, y1, z1, midX, y2, z2, blockId, isRelative));
                     commands.push(...splitCommand(midX + 1, y1, z1, x2, y2, z2, blockId, isRelative));
-                } else if (dy >= dx && dy >= dz) { // Split on Y
+                } else if (dy >= dx && dy >= dz) {
                     commands.push(...splitCommand(x1, y1, z1, x2, midY, z2, blockId, isRelative));
                     commands.push(...splitCommand(x1, midY + 1, z1, x2, y2, z2, blockId, isRelative));
-                } else { // Split on Z
+                } else {
                     commands.push(...splitCommand(x1, y1, z1, x2, y2, midZ, blockId, isRelative));
                     commands.push(...splitCommand(x1, y1, midZ + 1, x2, y2, z2, blockId, isRelative));
                 }
             }
             return commands;
-        }
+        };
 
         const renderCommands = (commands) => {
             commandList.innerHTML = '';
@@ -1043,7 +1170,7 @@
             const file = event.target.files[0];
             if (!file) return;
             if (!confirm(lang[currentLanguage].confirm_import)) {
-                 event.target.value = ''; return;
+                event.target.value = ''; return;
             }
             const reader = new FileReader();
             reader.onload = (e) => {
@@ -1070,7 +1197,7 @@
             };
             reader.readAsText(file);
         };
-        
+
         init();
     });
     </script>
